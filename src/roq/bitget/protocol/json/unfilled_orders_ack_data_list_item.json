@@ -126,6 +126,9 @@
     {
       "name": "delegateType",
       "type": "std/string_view"
+    },
+    {
+      "name": "channelCode"
     }
   ]
 }
