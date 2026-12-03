@@ -195,15 +195,7 @@ void DropCopy::operator()(Trace<ConnectionStatus> const &event, std::string_view
 
 // server::OrderActionStream
 
-void DropCopy::operator()(Trace<server::oms::OrderActionBatchBegin> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void DropCopy::operator()(Trace<server::oms::OrderActionBatchCommit> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void DropCopy::operator()(Trace<server::oms::OrderActionBatchRollback> const &) {
+void DropCopy::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
