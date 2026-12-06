@@ -694,7 +694,7 @@ void DropCopy::operator()(Trace<protocol::json::BatchPlace> const &event) {
     for (auto &item : batch_place.args) {
       if (item.code != 0) {
         helper(item, RequestStatus::REJECTED);
-      } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+      } else if (shared_.settings.app.disable_strict_order_ack) {
         helper(item, RequestStatus::ACCEPTED);
       }
     }
@@ -728,7 +728,7 @@ void DropCopy::operator()(Trace<protocol::json::PlaceOrder> const &event) {
     for (auto &item : place_order.args) {
       helper(item, RequestStatus::REJECTED);
     }
-  } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+  } else if (shared_.settings.app.disable_strict_order_ack) {
     for (auto &item : place_order.args) {
       helper(item, RequestStatus::ACCEPTED);
     }
