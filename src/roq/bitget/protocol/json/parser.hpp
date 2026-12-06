@@ -23,6 +23,7 @@
 #include "roq/bitget/protocol/json/order.hpp"
 #include "roq/bitget/protocol/json/position.hpp"
 
+#include "roq/bitget/protocol/json/batch_place.hpp"
 #include "roq/bitget/protocol/json/cancel_order.hpp"
 #include "roq/bitget/protocol/json/modify_order.hpp"
 #include "roq/bitget/protocol/json/place_order.hpp"
@@ -47,6 +48,7 @@ struct Parser final {
     virtual void operator()(Trace<protocol::json::Order> const &) = 0;
     virtual void operator()(Trace<protocol::json::Fill> const &) = 0;
     //
+    virtual void operator()(Trace<protocol::json::BatchPlace> const &) = 0;
     virtual void operator()(Trace<protocol::json::PlaceOrder> const &) = 0;
     virtual void operator()(Trace<protocol::json::ModifyOrder> const &) = 0;
     virtual void operator()(Trace<protocol::json::CancelOrder> const &) = 0;

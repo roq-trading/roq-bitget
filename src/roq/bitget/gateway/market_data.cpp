@@ -434,6 +434,10 @@ void MarketData::operator()(Trace<protocol::json::Fill> const &) {
   log::fatal("Unexpected"sv);
 }
 
+void MarketData::operator()(Trace<protocol::json::BatchPlace> const &) {
+  log::fatal("Unexpected"sv);
+}
+
 void MarketData::operator()(Trace<protocol::json::PlaceOrder> const &) {
   log::fatal("Unexpected"sv);
 }

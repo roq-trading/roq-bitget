@@ -19,6 +19,8 @@ set(AUTOGEN_SCHEMAS
     action.json
     arg.json
     asset_mode.json
+    batch_place.json
+    batch_place_args.json
     books.json
     books_data.json
     books_item.json

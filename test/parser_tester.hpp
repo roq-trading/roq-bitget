@@ -39,6 +39,7 @@ struct ParserTester final : public protocol::json::Parser::Handler {
   void operator()(Trace<protocol::json::Position> const &event) override { dispatch_helper(event); }
   void operator()(Trace<protocol::json::Order> const &event) override { dispatch_helper(event); }
   void operator()(Trace<protocol::json::Fill> const &event) override { dispatch_helper(event); }
+  void operator()(Trace<protocol::json::BatchPlace> const &event) override { dispatch_helper(event); }
   void operator()(Trace<protocol::json::PlaceOrder> const &event) override { dispatch_helper(event); }
   void operator()(Trace<protocol::json::ModifyOrder> const &event) override { dispatch_helper(event); }
   void operator()(Trace<protocol::json::CancelOrder> const &event) override { dispatch_helper(event); }

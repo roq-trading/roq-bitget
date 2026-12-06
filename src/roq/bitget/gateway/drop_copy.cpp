@@ -37,17 +37,19 @@ auto const SUPPORTS_PRIMARY_WS_API = Mask{
     SupportType::POSITION,
     SupportType::ORDER,
     SupportType::TRADE,
+    SupportType::ORDER_ACK,
+    SupportType::BATCH_ORDER,
     SupportType::CREATE_ORDER,
     SupportType::MODIFY_ORDER,
     SupportType::CANCEL_ORDER,
-    SupportType::ORDER_ACK,
 };
 
 auto const SUPPORTS_SECONDARY_WS_API = Mask{
+    SupportType::ORDER_ACK,
+    SupportType::BATCH_ORDER,
     SupportType::CREATE_ORDER,
     SupportType::MODIFY_ORDER,
     SupportType::CANCEL_ORDER,
-    SupportType::ORDER_ACK,
 };
 
 auto const PING = "ping"sv;
@@ -119,6 +121,7 @@ DropCopy::DropCopy(Handler &handler, io::Context &context, uint16_t stream_id, A
       },
       profile_{
           .parse = create_metrics(shared.settings, name_, "parse"sv),
+          .batch_orders = create_metrics(shared.settings, name_, "batch_orders"sv),
           .place_order = create_metrics(shared.settings, name_, "place_order"sv),
           .modify_order = create_metrics(shared.settings, name_, "modify_order"sv),
           .cancel_order = create_metrics(shared.settings, name_, "cancel_order"sv),
@@ -138,6 +141,7 @@ void DropCopy::operator()(metrics::Writer &writer) const {
       .write(counter_.disconnect, metrics::Type::COUNTER)
       // profile
       .write(profile_.parse, metrics::Type::PROFILE)
+      .write(profile_.batch_orders, metrics::Type::PROFILE)
       .write(profile_.place_order, metrics::Type::PROFILE)
       .write(profile_.modify_order, metrics::Type::PROFILE)
       .write(profile_.cancel_order, metrics::Type::PROFILE)
@@ -195,8 +199,15 @@ void DropCopy::operator()(Trace<ConnectionStatus> const &event, std::string_view
 
 // server::OrderActionStream
 
-void DropCopy::operator()(Trace<server::oms::Batch> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
+void DropCopy::operator()(Trace<server::oms::Batch> const &event) {
+  profile_.batch_orders([&]() {
+    if (!ready()) {
+      throw server::oms::NotReady{"not ready"sv};
+    }
+    auto &[trace_info, batch] = event;
+    auto message = protocol::json::Encoder::batch_orders_ws(encode_buffer_, batch, shared_.api.inst_type);
+    (*connection_).send_text(message);
+  });
 }
 
 void DropCopy::operator()(
@@ -362,6 +373,7 @@ int32_t DropCopy::download(Trace<State> const &event) {
 
 // protocol::json::Parser::Handler
 
+// XXX FIXME TODO we have to deal with batch-place as well
 void DropCopy::operator()(Trace<protocol::json::Error> const &event) {
   auto &[trace_info, error] = event;
   auto [request_type, request_id] = protocol::json::Encoder::parse_id(error.id);
@@ -657,15 +669,49 @@ void DropCopy::operator()(Trace<protocol::json::Fill> const &event) {
   dispatch();
 }
 
+void DropCopy::operator()(Trace<protocol::json::BatchPlace> const &event) {
+  auto &[trace_info, batch_place] = event;
+  log::info<2>("batch_place={}"sv, batch_place);
+  log::warn("DEBUG batch_place={}"sv, batch_place);
+  auto helper = [&](auto &item, auto status) {
+    auto response = server::oms::Response{
+        .request_type = RequestType::CREATE_ORDER,
+        .origin = Origin::EXCHANGE,
+        .request_status = status,
+        .error = map(item.code),
+        .text = item.msg,
+        .version = {},
+        .request_id = {},
+        .external_trace_id = {},
+        .external_order_id = item.order_id,
+        .client_order_id = item.client_oid,
+        .quantity = NaN,
+        .price = NaN,
+    };
+    create_trace_and_dispatch(shared_.dispatcher, trace_info, response, stream_id);
+  };
+  if (batch_place.code == 0) {
+    for (auto &item : batch_place.args) {
+      if (item.code != 0) {
+        helper(item, RequestStatus::REJECTED);
+      } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+        helper(item, RequestStatus::ACCEPTED);
+      }
+    }
+  } else {
+    log::fatal("Unexpected: batch_place={}"sv, batch_place);  // XXX FIXME TODO haven't been able to trigger this yet
+  }
+}
+
 void DropCopy::operator()(Trace<protocol::json::PlaceOrder> const &event) {
   auto &[trace_info, place_order] = event;
   log::info<2>("place_order={}"sv, place_order);
   auto [request_type, request_id] = protocol::json::Encoder::parse_id(place_order.id);
-  for (auto &item : place_order.args) {
+  auto helper = [&](auto &item, auto status) {
     auto response = server::oms::Response{
         .request_type = RequestType::CREATE_ORDER,
         .origin = Origin::EXCHANGE,
-        .request_status = RequestStatus::ACCEPTED,
+        .request_status = status,
         .error = map(place_order.code),
         .text = place_order.msg,
         .version = {},
@@ -677,6 +723,15 @@ void DropCopy::operator()(Trace<protocol::json::PlaceOrder> const &event) {
         .price = NaN,
     };
     create_trace_and_dispatch(shared_.dispatcher, trace_info, response, stream_id);
+  };
+  if (place_order.code != 0) {
+    for (auto &item : place_order.args) {
+      helper(item, RequestStatus::REJECTED);
+    }
+  } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+    for (auto &item : place_order.args) {
+      helper(item, RequestStatus::ACCEPTED);
+    }
   }
 }
 

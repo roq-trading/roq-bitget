@@ -64,6 +64,9 @@ bool Parser::dispatch(
           break;
         case UNKNOWN_INTERNAL:
           return false;  // unexpected
+        case BATCH_PLACE:
+          dispatch_helper<BatchPlace>(handler, message, buffer_stack, trace_info);
+          return true;
         case PLACE_ORDER:
           dispatch_helper<PlaceOrder>(handler, message, buffer_stack, trace_info);
           return true;

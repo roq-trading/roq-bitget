@@ -6,6 +6,7 @@ set(SOURCES
     json_account.cpp
     json_account_assets_ack.cpp
     json_account_settings_ack.cpp
+    json_batch_place.cpp
     json_books.cpp
     json_cancel_all_orders_ack.cpp
     json_cancel_order.cpp

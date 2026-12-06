@@ -13,6 +13,7 @@
 
 #include "roq/request_type.hpp"
 
+#include "roq/server/oms/batch.hpp"
 #include "roq/server/oms/order.hpp"
 #include "roq/server/oms/ref_data.hpp"
 
@@ -43,6 +44,8 @@ struct Encoder final {
   static std::string_view countdown_cancel_all(std::string &buffer, std::chrono::seconds countdown);
 
   // WS
+
+  static std::string_view batch_orders_ws(std::string &buffer, server::oms::Batch const &, std::string_view const &category);
 
   static std::string_view place_order_ws(
       std::string &buffer,

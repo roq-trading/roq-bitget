@@ -76,6 +76,7 @@ struct MarketData final : public Base<MarketData>,
   void operator()(Trace<protocol::json::Order> const &) override;
   void operator()(Trace<protocol::json::Fill> const &) override;
 
+  void operator()(Trace<protocol::json::BatchPlace> const &) override;
   void operator()(Trace<protocol::json::PlaceOrder> const &) override;
   void operator()(Trace<protocol::json::ModifyOrder> const &) override;
   void operator()(Trace<protocol::json::CancelOrder> const &) override;

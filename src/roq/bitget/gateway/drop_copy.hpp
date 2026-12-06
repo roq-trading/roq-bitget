@@ -114,6 +114,7 @@ struct DropCopy final : public Base<DropCopy>, public server::OrderActionStream,
   void operator()(Trace<protocol::json::Order> const &) override;
   void operator()(Trace<protocol::json::Fill> const &) override;
 
+  void operator()(Trace<protocol::json::BatchPlace> const &) override;
   void operator()(Trace<protocol::json::PlaceOrder> const &) override;
   void operator()(Trace<protocol::json::ModifyOrder> const &) override;
   void operator()(Trace<protocol::json::CancelOrder> const &) override;
@@ -147,7 +148,7 @@ struct DropCopy final : public Base<DropCopy>, public server::OrderActionStream,
   } counter_;
   struct {
     utils::metrics::Profile parse,  //
-        place_order, modify_order, cancel_order;
+        batch_orders, place_order, modify_order, cancel_order;
   } profile_;
   struct {
     utils::metrics::Latency ping, heartbeat;

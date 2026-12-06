@@ -14,6 +14,8 @@ account_settings_ack_data_symbol_config_item.hpp
 action.hpp
 arg.hpp
 asset_mode.hpp
+batch_place.hpp
+batch_place_args.hpp
 books.hpp
 books_data.hpp
 books_item.hpp
@@ -104,6 +106,8 @@ account_settings_ack_data_symbol_config_item.cpp
 action.cpp
 arg.cpp
 asset_mode.cpp
+batch_place.cpp
+batch_place_args.cpp
 books.cpp
 books_data.cpp
 books_item.cpp

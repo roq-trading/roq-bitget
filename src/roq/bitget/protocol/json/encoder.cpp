@@ -161,6 +161,72 @@ std::string_view Encoder::countdown_cancel_all(std::string &buffer, std::chrono:
 
 // WS
 
+std::string_view Encoder::batch_orders_ws(std::string &buffer, server::oms::Batch const &batch, std::string_view const &category) {
+  buffer.clear();
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"({{)"
+      R"("op":"trade",)"
+      R"("id":"P:{}",)"
+      R"("category":"{}",)"
+      R"("topic":"batch-place",)"
+      R"("args":[)"sv,
+      batch.request_id,
+      category);
+  //
+  for (auto &item : batch.create_request) {
+    auto &[order, ref_data, create_order, request_id] = item;
+    if (!std::empty(buffer) && buffer.back() != '[') {
+      fmt::format_to(std::back_inserter(buffer), R"(,)");
+    }
+    fmt::format_to(
+        std::back_inserter(buffer),
+        R"({{)"
+        R"("symbol":"{}",)"
+        R"("qty":"{}",)"sv,
+        create_order.symbol,
+        Decimal{create_order.quantity, ref_data.quantity.precision});
+    if (create_order.order_type == roq::OrderType::LIMIT) {
+      auto time_in_force = [&]() -> protocol::json::TimeInForce {
+        if (create_order.execution_instructions.has(ExecutionInstruction::PARTICIPATE_DO_NOT_INITIATE)) {
+          return protocol::json::TimeInForce::POST_ONLY;
+        }
+        return map(create_order.time_in_force).template get<protocol::json::TimeInForce>();
+      }();
+      fmt::format_to(
+          std::back_inserter(buffer),
+          R"("price":"{}",)"
+          R"("timeInForce":"{}",)"sv,
+          Decimal{create_order.price, ref_data.price.precision},
+          time_in_force.as_raw_text());
+    }
+    fmt::format_to(
+        std::back_inserter(buffer),
+        R"("side":"{}",)"
+        R"("orderType":"{}",)"sv,
+        map(create_order.side).template get<protocol::json::Side>().as_raw_text(),
+        map(create_order.order_type).template get<protocol::json::OrderType>().as_raw_text());
+    if (create_order.position_effect != roq::PositionEffect{}) {
+      fmt::format_to(
+          std::back_inserter(buffer),
+          R"("posSide":"{}",)"sv,
+          map(create_order.position_effect, create_order.side).template get<protocol::json::PosSide>().as_raw_text());
+    }
+    fmt::format_to(std::back_inserter(buffer), R"("clientOid":"{}",)"sv, request_id);
+    fmt::format_to(
+        std::back_inserter(buffer),
+        R"("reduceOnly":"NO",)"
+        R"("stpMode":"none")"
+        R"(}})"sv);
+  }
+  //
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"(])"
+      R"(}})"sv);
+  return buffer;
+}
+
 std::string_view Encoder::place_order_ws(
     std::string &buffer,
     CreateOrder const &create_order,

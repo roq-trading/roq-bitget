@@ -3,6 +3,9 @@
   "type": "enum",
   "values": [
     {
+      "name": "batch-place"
+    },
+    {
       "name": "place-order"
     },
     {
