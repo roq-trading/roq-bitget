@@ -174,7 +174,7 @@ std::string_view Encoder::batch_orders_ws(std::string &buffer, server::oms::Batc
       batch.request_id,
       category);
   //
-  for (auto &item : batch.create_request) {
+  for (auto &item : batch.create) {
     auto &[order, ref_data, create_order, request_id] = item;
     if (!std::empty(buffer) && buffer.back() != '[') {
       fmt::format_to(std::back_inserter(buffer), R"(,)");
