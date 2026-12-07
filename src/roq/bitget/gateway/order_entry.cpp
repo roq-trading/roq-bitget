@@ -215,8 +215,8 @@ void OrderEntry::operator()(Trace<server::oms::Cancel> const &event) {
   cancel_order(event);
 }
 
-void OrderEntry::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
-  cancel_all_orders(event, request_id);
+void OrderEntry::operator()(Trace<server::oms::CancelAll> const &event) {
+  cancel_all_orders(event);
 }
 
 // web::rest::Client::Handler
@@ -1026,12 +1026,13 @@ void OrderEntry::operator()(
 
 // cancel-all-orders
 
-void OrderEntry::cancel_all_orders(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
+void OrderEntry::cancel_all_orders(Trace<server::oms::CancelAll> const &event) {
   profile_.cancel_all_orders([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_all_orders] = event;
+    auto &[trace_info, cancel_all] = event;
+    auto &[cancel_all_orders, request_id] = cancel_all;
     auto method = web::http::Method::POST;
     auto path = shared_.api.order_management.cancel_all_orders;
     auto query = fmt::format("?category={}"sv, shared_.api.category);

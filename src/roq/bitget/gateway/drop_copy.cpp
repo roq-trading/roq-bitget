@@ -247,7 +247,7 @@ void DropCopy::operator()(Trace<server::oms::Cancel> const &event) {
   });
 }
 
-void DropCopy::operator()(Trace<CancelAllOrders> const &, [[maybe_unused]] std::string_view const &request_id) {
+void DropCopy::operator()(Trace<server::oms::CancelAll> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
