@@ -664,7 +664,6 @@ void DropCopy::operator()(Trace<protocol::json::Fill> const &event) {
 void DropCopy::operator()(Trace<protocol::json::BatchPlace> const &event) {
   auto &[trace_info, batch_place] = event;
   log::info<2>("batch_place={}"sv, batch_place);
-  log::warn("DEBUG batch_place={}"sv, batch_place);
   auto helper = [&](auto &item, auto status) {
     auto response = server::oms::Response{
         .request_type = RequestType::CREATE_ORDER,

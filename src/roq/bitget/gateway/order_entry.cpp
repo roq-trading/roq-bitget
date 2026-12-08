@@ -577,7 +577,6 @@ void OrderEntry::get_order_details(TraceInfo const &trace_info, std::string_view
 void OrderEntry::get_order_details_ack(Trace<web::rest::Response> const &event, std::string_view const &client_order_id) {
   profile_.order_details_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
     };
@@ -1115,7 +1114,6 @@ void OrderEntry::countdown_cancel_all(TraceInfo const &trace_info) {
         .body = body,
         .quality_of_service = {},
     };
-    log::warn("DEBUG request={}"sv, request);
     auto callback = [this](auto &event, [[maybe_unused]] auto &request_id) { countdown_cancel_all_ack(event); };
     (*connection_)(request, callback, "countdown_cancel_all"sv);
   });
@@ -1126,7 +1124,7 @@ void OrderEntry::countdown_cancel_all_ack(Trace<web::rest::Response> const &even
     auto &[trace_info, response] = event;
     auto [status, category, body] = response.result();
     if (status != web::http::Status::OK) {
-      log::error(R"(DEBUG status={}, category={}, body="{}")"sv, status, category, body);
+      log::error(R"(Unexpected: status={}, category={}, body="{}")"sv, status, category, body);
     }
   });
 }
