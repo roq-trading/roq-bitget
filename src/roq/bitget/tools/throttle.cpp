@@ -86,14 +86,12 @@ void Throttle::operator()(Trace<web::rest::MessageEnd> const &event) {
   switch (message_end.status) {
     using enum web::http::Status;
     [[unlikely]] case FORBIDDEN: {  // 403
-      auto now = clock::get_system();
-      suspend_until_ = std::max(suspend_until_, now + BLOCKED_BACKOFF);
+      suspend_until_ = std::max(suspend_until_, trace_info.origin_create_time + BLOCKED_BACKOFF);
       break;
     }
     [[unlikely]] case TOO_MANY_REQUESTS: {  // 429
       if (suspend_until_.count() == 0) {
-        auto now = clock::get_system();
-        suspend_until_ = now + DEFAULT_BACKOFF;
+        suspend_until_ = trace_info.origin_create_time + DEFAULT_BACKOFF;
       }
       break;
     }
