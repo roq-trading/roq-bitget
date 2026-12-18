@@ -45,6 +45,10 @@
     {
       "name": "collateralLimitStatus",
       "type": "std/string_view"
+    },
+    {
+      "name": "loan",
+      "type": "std/double"
     }
   ]
 }

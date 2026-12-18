@@ -73,6 +73,10 @@
     {
       "name": "optionEquityUsd",
       "type": "std/double"
+    },
+    {
+      "name": "maxLoan",
+      "type": "std/double"
     }
   ]
 }
