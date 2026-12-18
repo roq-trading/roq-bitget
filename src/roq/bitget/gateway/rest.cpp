@@ -231,7 +231,7 @@ void Rest::get_instruments_ack(Trace<web::rest::Response> const &event, uint32_t
           create_trace_and_dispatch_2(trace_info, instruments_ack);
           download_.check(trace_info, state);
         } else {
-          auto error = map(instruments_ack.code).template get<Error>();
+          auto error = map(instruments_ack.code, instruments_ack.msg).template get<Error>();
           handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, instruments_ack.msg);
         }
       }
@@ -370,7 +370,7 @@ void Rest::process_response(Trace<web::rest::Response> const &event, auto error_
             [[fallthrough]];
           default: {
             protocol::json::Message error{body};
-            auto error_2 = map(error.code).template get<Error>();
+            auto error_2 = map(error.code, error.msg).template get<Error>();
             error_handler(Origin::EXCHANGE, RequestStatus::REJECTED, error_2, error.msg);
           }
         }

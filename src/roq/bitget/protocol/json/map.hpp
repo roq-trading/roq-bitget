@@ -35,7 +35,7 @@ namespace roq {
 
 template <>
 template <>
-std::optional<Error> Map<int32_t>::helper() const;
+std::optional<Error> Map<int32_t, std::string_view>::helper() const;
 
 template <>
 template <>
